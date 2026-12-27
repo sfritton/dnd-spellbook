@@ -714,6 +714,7 @@ button.RHcxFa_spellStatusButton.RHcxFa_spellStatusButton.RHcxFa_leading.RHcxFa_a
   flex-direction: column;
   gap: 8px;
   width: 100%;
+  max-height: min(70vh, 480px);
   margin: 0;
   padding: 8px 12px;
   transition: opacity .3s, transform .3s;
@@ -721,6 +722,7 @@ button.RHcxFa_spellStatusButton.RHcxFa_spellStatusButton.RHcxFa_leading.RHcxFa_a
   position: absolute;
   top: 100%;
   right: 0;
+  overflow-y: auto;
   transform: translateY(-200px);
 }
 
@@ -1357,4 +1359,4 @@ button.RHcxFa_spellStatusButton.RHcxFa_spellStatusButton.RHcxFa_leading.RHcxFa_a
 .bCvxsa_badge.bCvxsa_open .bCvxsa_seeMore path {
   d: path("M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z");
 }
-/*# sourceMappingURL=dnd-spellbook.e43289df.css.map */
+/*# sourceMappingURL=dnd-spellbook.323de641.css.map */
