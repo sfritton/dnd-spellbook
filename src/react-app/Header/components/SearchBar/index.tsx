@@ -5,18 +5,14 @@ import { IconSearch } from '../../../icons/IconSearch';
 import { SpellSummary } from '../../../SpellSummary';
 import { classNames } from '../../../util';
 import styles from './index.module.css';
+import { filterSpellsByNameQuery } from './spell-name-search';
 
 const allSpellsFlat = allSpells.flat();
 
 export const SearchBar = () => {
   const [value, setValue] = useState('');
 
-  // @ts-expect-error -- RegExp.escape exists: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/escape
-  const sanitizedValue: string = RegExp.escape ? RegExp.escape(value) : value;
-
-  const matchingSpells = value
-    ? allSpellsFlat.filter(({ title }) => title.match(new RegExp(sanitizedValue, 'i'))).slice(0, 3)
-    : [];
+  const matchingSpells = filterSpellsByNameQuery(allSpellsFlat, value);
 
   const showDropdown = matchingSpells.length > 0;
 
