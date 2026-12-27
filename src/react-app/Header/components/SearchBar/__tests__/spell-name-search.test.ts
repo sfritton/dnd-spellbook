@@ -5,6 +5,7 @@ import {
   convertSpellNameSearchNewlinesToSeparators,
   filterSpellsByNameQuery,
   insertPastedSpellNameSearchText,
+  normalizeSpellNameSearchFieldValue,
   parseSpellNameSearchTerms,
   resolveSpellNameSearchTerms,
   SPELL_NAME_SEARCH_PARAGRAPH_SEPARATOR,
@@ -173,6 +174,64 @@ describe('paste newline conversion', () => {
       value: 'Guidance¶Bless, ward',
       caret: 'Guidance¶Bless'.length,
     });
+  });
+});
+
+describe('onChange newline normalization', () => {
+  const simulateMobileImeInsertion = (insertedText: string, caret = insertedText.length) =>
+    normalizeSpellNameSearchFieldValue(insertedText, caret);
+
+  it.each([
+    ['\r\n', 'Guidance\r\nToll the Dead', 'Guidance¶Toll the Dead'],
+    ['\r', 'Guidance\rToll the Dead', 'Guidance¶Toll the Dead'],
+    ['\n', 'Guidance\nToll the Dead', 'Guidance¶Toll the Dead'],
+  ])('converts %s from onChange when onPaste never fires', (_label, fieldValue, expected) => {
+    const normalized = simulateMobileImeInsertion(fieldValue);
+
+    expect(normalized.value).toBe(expected);
+    expect(normalized.value).not.toMatch(/[\r\n]/);
+    expect(normalized.caret).toBe(expected.length);
+    expect(matchingTitles(normalized.value).slice().sort()).toEqual(
+      ['Guidance', 'Toll the Dead'].sort(),
+    );
+  });
+
+  it('adjusts the caret when \\r\\n collapses from 2 characters to 1', () => {
+    expect(normalizeSpellNameSearchFieldValue('a\r\nb', 0)).toEqual({ value: 'a¶b', caret: 0 });
+    expect(normalizeSpellNameSearchFieldValue('a\r\nb', 1)).toEqual({ value: 'a¶b', caret: 1 });
+    expect(normalizeSpellNameSearchFieldValue('a\r\nb', 2)).toEqual({ value: 'a¶b', caret: 2 });
+    expect(normalizeSpellNameSearchFieldValue('a\r\nb', 3)).toEqual({ value: 'a¶b', caret: 2 });
+    expect(normalizeSpellNameSearchFieldValue('a\r\nb', 4)).toEqual({ value: 'a¶b', caret: 3 });
+    expect(normalizeSpellNameSearchFieldValue('Guidance\r\nToll the Dead\r\nBless', 10)).toEqual({
+      value: 'Guidance¶Toll the Dead¶Bless',
+      caret: 9,
+    });
+  });
+
+  it('leaves the caret unchanged when \\n or \\r is already one character', () => {
+    expect(normalizeSpellNameSearchFieldValue('Guidance\nToll the Dead', 9)).toEqual({
+      value: 'Guidance¶Toll the Dead',
+      caret: 9,
+    });
+    expect(normalizeSpellNameSearchFieldValue('Guidance\rToll the Dead', 9)).toEqual({
+      value: 'Guidance¶Toll the Dead',
+      caret: 9,
+    });
+  });
+
+  it("matches all 9 spells from Micah's multi-line snippet inserted through onChange", () => {
+    const normalized = simulateMobileImeInsertion(PASTED_CHARACTER_SHEET);
+
+    expect(normalized.value).toContain('¶');
+    expect(normalized.value).not.toMatch(/[\r\n]/);
+    expect(normalized.value).toContain('Toll the Dead');
+    expect(normalized.caret).toBe(normalized.value.length);
+
+    const titles = matchingTitles(normalized.value);
+    expect(titles).toEqual(expect.arrayContaining(PASTED_CHARACTER_SHEET_SPELLS));
+    expect(PASTED_CHARACTER_SHEET_SPELLS.every((title) => titles.includes(title))).toBe(true);
+    expect(titles).toContain('Toll the Dead');
+    expect(PASTED_CHARACTER_SHEET_SPELLS).toHaveLength(9);
   });
 });
 

@@ -5,7 +5,9 @@
  * Characters that do appear in spell names must never be primary separators:
  * apostrophe ('), parentheses (()), hyphen (-), slash (/), and colon (:).
  *
- * Newlines are converted to ¶ on paste because <input type="text"> strips them.
+ * Newlines are converted to ¶ on paste and on change because mobile IMEs can
+ * insert multi-line clipboard text without firing paste, and because a
+ * single-line field should display one separator character per line break.
  * ¶, \n, and \r are primary separators so a pasted multi-line list still splits.
  */
 export const SPELL_NAME_SEARCH_PARAGRAPH_SEPARATOR = '¶';
@@ -41,6 +43,41 @@ export const pastedSpellNameSearchTextHasNewlines = (text: string): boolean =>
 
 export const convertSpellNameSearchNewlinesToSeparators = (text: string): string =>
   text.replace(/\r\n|\r|\n/g, SPELL_NAME_SEARCH_PARAGRAPH_SEPARATOR);
+
+/**
+ * Convert newlines in a search-field value and map the caret onto the result.
+ * `\r\n` collapses from 2 characters to 1, so a caret after that pair moves left
+ * by one for every such pair that started before the original caret.
+ */
+export const normalizeSpellNameSearchFieldValue = (
+  fieldValue: string,
+  caret: number,
+): { value: string; caret: number } => {
+  const clampedCaret = Math.max(0, Math.min(caret, fieldValue.length));
+  let value = '';
+  let nextCaret = 0;
+  let index = 0;
+
+  while (index < fieldValue.length) {
+    const isCrLf = fieldValue[index] === '\r' && fieldValue[index + 1] === '\n';
+    const isNewline = isCrLf || fieldValue[index] === '\r' || fieldValue[index] === '\n';
+    const consumed = isCrLf ? 2 : 1;
+    const produced = isNewline ? SPELL_NAME_SEARCH_PARAGRAPH_SEPARATOR : fieldValue[index];
+
+    value += produced;
+
+    if (clampedCaret >= index + consumed) {
+      nextCaret += produced.length;
+    } else if (clampedCaret > index) {
+      // Caret landed between `\r` and `\n`; place it after the converted ¶.
+      nextCaret += produced.length;
+    }
+
+    index += consumed;
+  }
+
+  return { value, caret: nextCaret };
+};
 
 export const insertPastedSpellNameSearchText = ({
   currentValue,

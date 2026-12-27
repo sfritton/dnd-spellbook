@@ -8,14 +8,42 @@ import styles from './index.module.css';
 import {
   filterSpellsByNameQuery,
   insertPastedSpellNameSearchText,
+  normalizeSpellNameSearchFieldValue,
   pastedSpellNameSearchTextHasNewlines,
 } from './spell-name-search';
 
 const allSpellsFlat = allSpells.flat();
 
+const scrollSearchCaretIntoView = (field: HTMLTextAreaElement, caret: number) => {
+  field.setSelectionRange(caret, caret);
+
+  const computed = window.getComputedStyle(field);
+  const mirror = document.createElement('span');
+  mirror.textContent = field.value.slice(0, caret);
+  mirror.style.position = 'absolute';
+  mirror.style.visibility = 'hidden';
+  mirror.style.whiteSpace = 'pre';
+  mirror.style.font = computed.font || `${computed.fontSize} ${computed.fontFamily}`;
+  mirror.style.letterSpacing = computed.letterSpacing;
+  document.body.appendChild(mirror);
+  const caretOffset = mirror.getBoundingClientRect().width;
+  mirror.remove();
+
+  const paddingLeft = Number.parseFloat(computed.paddingLeft) || 0;
+  const paddingRight = Number.parseFloat(computed.paddingRight) || 0;
+  const visibleWidth = Math.max(0, field.clientWidth - paddingLeft - paddingRight);
+  const caretInView = caretOffset - field.scrollLeft;
+
+  if (caretInView > visibleWidth) {
+    field.scrollLeft = caretOffset - visibleWidth;
+  } else if (caretInView < 0) {
+    field.scrollLeft = Math.max(0, caretOffset);
+  }
+};
+
 export const SearchBar = () => {
   const [value, setValue] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const caretAfterPasteRef = useRef<number | null>(null);
 
   const matchingSpells = filterSpellsByNameQuery(allSpellsFlat, value);
@@ -28,7 +56,7 @@ export const SearchBar = () => {
     if (caret === null || !input || input.value !== value) return;
 
     caretAfterPasteRef.current = null;
-    input.setSelectionRange(caret, caret);
+    scrollSearchCaretIntoView(input, caret);
   }, [value]);
 
   return (
@@ -37,15 +65,35 @@ export const SearchBar = () => {
         <label htmlFor="search-bar" className="hidden">
           Find spells by name
         </label>
-        <input
+        <textarea
           ref={inputRef}
-          type="text"
           id="search-bar"
+          rows={1}
+          wrap="off"
+          enterKeyHint="search"
           placeholder="Find spells by name"
+          autoComplete="off"
+          spellCheck={false}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            const fieldValue = e.target.value;
+            if (!pastedSpellNameSearchTextHasNewlines(fieldValue)) {
+              setValue(fieldValue);
+              return;
+            }
+
+            const caret = e.target.selectionStart ?? fieldValue.length;
+            const { value: nextValue, caret: nextCaret } = normalizeSpellNameSearchFieldValue(
+              fieldValue,
+              caret,
+            );
+
+            caretAfterPasteRef.current = nextCaret;
+            setValue(nextValue);
+          }}
           onPaste={(e) => {
-            const pastedText = e.clipboardData.getData('text');
+            const pastedText =
+              e.clipboardData.getData('text/plain') || e.clipboardData.getData('text');
             if (!pastedSpellNameSearchTextHasNewlines(pastedText)) return;
 
             e.preventDefault();
@@ -59,12 +107,15 @@ export const SearchBar = () => {
             });
 
             if (nextValue === value) {
-              input.setSelectionRange(caret, caret);
+              scrollSearchCaretIntoView(input, caret);
               return;
             }
 
             caretAfterPasteRef.current = caret;
             setValue(nextValue);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.preventDefault();
           }}
         />
         <IconSearch />

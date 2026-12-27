@@ -13013,7 +13013,9 @@ $4c9b586e750d488f$export$33fcfcc28f93a08d = `_3djqFW_searchWrapper`;
  * Characters that do appear in spell names must never be primary separators:
  * apostrophe ('), parentheses (()), hyphen (-), slash (/), and colon (:).
  *
- * Newlines are converted to ¶ on paste because <input type="text"> strips them.
+ * Newlines are converted to ¶ on paste and on change because mobile IMEs can
+ * insert multi-line clipboard text without firing paste, and because a
+ * single-line field should display one separator character per line break.
  * ¶, \n, and \r are primary separators so a pasted multi-line list still splits.
  */ const $110e1ea28a64e3d1$export$375ef70289876ad0 = "\xb6";
 const $110e1ea28a64e3d1$export$bd6df7e0e8d80c05 = [
@@ -13035,6 +13037,27 @@ const $110e1ea28a64e3d1$var$escapeRegExp = (value)=>{
 };
 const $110e1ea28a64e3d1$export$5e52ee60a50c53a6 = (text)=>$110e1ea28a64e3d1$var$NEWLINE_PATTERN.test(text);
 const $110e1ea28a64e3d1$export$6cba0912b5a87a1c = (text)=>text.replace(/\r\n|\r|\n/g, $110e1ea28a64e3d1$export$375ef70289876ad0);
+const $110e1ea28a64e3d1$export$8b95ae33f843afb7 = (fieldValue, caret)=>{
+    const clampedCaret = Math.max(0, Math.min(caret, fieldValue.length));
+    let value = '';
+    let nextCaret = 0;
+    let index = 0;
+    while(index < fieldValue.length){
+        const isCrLf = fieldValue[index] === '\r' && fieldValue[index + 1] === '\n';
+        const isNewline = isCrLf || fieldValue[index] === '\r' || fieldValue[index] === '\n';
+        const consumed = isCrLf ? 2 : 1;
+        const produced = isNewline ? $110e1ea28a64e3d1$export$375ef70289876ad0 : fieldValue[index];
+        value += produced;
+        if (clampedCaret >= index + consumed) nextCaret += produced.length;
+        else if (clampedCaret > index) // Caret landed between `\r` and `\n`; place it after the converted ¶.
+        nextCaret += produced.length;
+        index += consumed;
+    }
+    return {
+        value: value,
+        caret: nextCaret
+    };
+};
 const $110e1ea28a64e3d1$export$6d2e4b672ebabfd6 = ({ currentValue: currentValue, pastedText: pastedText, selectionStart: selectionStart, selectionEnd: selectionEnd })=>{
     const inserted = $110e1ea28a64e3d1$export$6cba0912b5a87a1c(pastedText);
     const rangeStart = Math.min(selectionStart, selectionEnd);
@@ -13074,6 +13097,26 @@ const $110e1ea28a64e3d1$export$7d7cbc2265692dd = (spells, query)=>{
 
 
 const $6ceefef6d1a49563$var$allSpellsFlat = (0, (/*@__PURE__*/$parcel$interopDefault($3a54764133d6f900$exports))).flat();
+const $6ceefef6d1a49563$var$scrollSearchCaretIntoView = (field, caret)=>{
+    field.setSelectionRange(caret, caret);
+    const computed = window.getComputedStyle(field);
+    const mirror = document.createElement('span');
+    mirror.textContent = field.value.slice(0, caret);
+    mirror.style.position = 'absolute';
+    mirror.style.visibility = 'hidden';
+    mirror.style.whiteSpace = 'pre';
+    mirror.style.font = computed.font || `${computed.fontSize} ${computed.fontFamily}`;
+    mirror.style.letterSpacing = computed.letterSpacing;
+    document.body.appendChild(mirror);
+    const caretOffset = mirror.getBoundingClientRect().width;
+    mirror.remove();
+    const paddingLeft = Number.parseFloat(computed.paddingLeft) || 0;
+    const paddingRight = Number.parseFloat(computed.paddingRight) || 0;
+    const visibleWidth = Math.max(0, field.clientWidth - paddingLeft - paddingRight);
+    const caretInView = caretOffset - field.scrollLeft;
+    if (caretInView > visibleWidth) field.scrollLeft = caretOffset - visibleWidth;
+    else if (caretInView < 0) field.scrollLeft = Math.max(0, caretOffset);
+};
 const $6ceefef6d1a49563$export$79d13b60110f33be = ()=>{
     const [value, setValue] = (0, $bwXBY.useState)('');
     const inputRef = (0, $bwXBY.useRef)(null);
@@ -13085,7 +13128,7 @@ const $6ceefef6d1a49563$export$79d13b60110f33be = ()=>{
         const caret = caretAfterPasteRef.current;
         if (caret === null || !input || input.value !== value) return;
         caretAfterPasteRef.current = null;
-        input.setSelectionRange(caret, caret);
+        $6ceefef6d1a49563$var$scrollSearchCaretIntoView(input, caret);
     }, [
         value
     ]);
@@ -13100,15 +13143,30 @@ const $6ceefef6d1a49563$export$79d13b60110f33be = ()=>{
                         className: "hidden",
                         children: "Find spells by name"
                     }),
-                    /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("input", {
+                    /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("textarea", {
                         ref: inputRef,
-                        type: "text",
                         id: "search-bar",
+                        rows: 1,
+                        wrap: "off",
+                        enterKeyHint: "search",
                         placeholder: "Find spells by name",
+                        autoComplete: "off",
+                        spellCheck: false,
                         value: value,
-                        onChange: (e)=>setValue(e.target.value),
+                        onChange: (e)=>{
+                            const fieldValue = e.target.value;
+                            if (!(0, $110e1ea28a64e3d1$export$5e52ee60a50c53a6)(fieldValue)) {
+                                setValue(fieldValue);
+                                return;
+                            }
+                            var _e_target_selectionStart;
+                            const caret = (_e_target_selectionStart = e.target.selectionStart) !== null && _e_target_selectionStart !== void 0 ? _e_target_selectionStart : fieldValue.length;
+                            const { value: nextValue, caret: nextCaret } = (0, $110e1ea28a64e3d1$export$8b95ae33f843afb7)(fieldValue, caret);
+                            caretAfterPasteRef.current = nextCaret;
+                            setValue(nextValue);
+                        },
                         onPaste: (e)=>{
-                            const pastedText = e.clipboardData.getData('text');
+                            const pastedText = e.clipboardData.getData('text/plain') || e.clipboardData.getData('text');
                             if (!(0, $110e1ea28a64e3d1$export$5e52ee60a50c53a6)(pastedText)) return;
                             e.preventDefault();
                             const input = e.currentTarget;
@@ -13120,11 +13178,14 @@ const $6ceefef6d1a49563$export$79d13b60110f33be = ()=>{
                                 selectionEnd: (_input_selectionEnd = input.selectionEnd) !== null && _input_selectionEnd !== void 0 ? _input_selectionEnd : value.length
                             });
                             if (nextValue === value) {
-                                input.setSelectionRange(caret, caret);
+                                $6ceefef6d1a49563$var$scrollSearchCaretIntoView(input, caret);
                                 return;
                             }
                             caretAfterPasteRef.current = caret;
                             setValue(nextValue);
+                        },
+                        onKeyDown: (e)=>{
+                            if (e.key === 'Enter') e.preventDefault();
                         }
                     }),
                     /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)((0, $51681b8ab1dcebc0$export$2be804e19c04baed), {})
@@ -14524,4 +14585,4 @@ if ($8f07faf69cb4dee9$var$container) {
 }
 
 
-//# sourceMappingURL=dnd-spellbook.89d48e90.js.map
+//# sourceMappingURL=dnd-spellbook.98a4d024.js.map
