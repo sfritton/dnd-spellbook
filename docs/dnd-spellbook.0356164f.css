@@ -189,7 +189,7 @@ select:hover {
   background-color: #fff8;
 }
 
-select, input {
+select, input, textarea {
   font-family: var(--serif);
 }
 
@@ -211,4 +211,4 @@ footer a {
     opacity: 0;
   }
 }
-/*# sourceMappingURL=dnd-spellbook.1d3fdbf4.css.map */
+/*# sourceMappingURL=dnd-spellbook.0356164f.css.map */

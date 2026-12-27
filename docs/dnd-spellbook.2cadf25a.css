@@ -673,28 +673,46 @@ button.RHcxFa_spellStatusButton.RHcxFa_spellStatusButton.RHcxFa_leading.RHcxFa_a
 }
 
 ._3djqFW_searchBar ._3djqFW_searchWrapper {
+  background: #222;
+  border-radius: 8px;
   position: relative;
 }
 
-._3djqFW_searchBar ._3djqFW_searchWrapper > input {
-  width: 100%;
-  height: 32px;
-  font-size: 16px;
-  font-family: var(--serif);
-  color: #fff;
-  background: #222;
-  border: none;
-  border-radius: 8px;
-  padding: 0 48px 0 16px;
-  display: block;
+._3djqFW_searchBar ._3djqFW_searchWrapper:focus-within {
+  outline: 2px solid #666;
 }
 
-._3djqFW_searchBar ._3djqFW_searchWrapper > input::placeholder {
+._3djqFW_searchBar ._3djqFW_searchWrapper > textarea {
+  width: calc(100% - 48px);
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+  font-size: 16px;
+  line-height: 32px;
+  font-family: var(--serif);
+  color: #fff;
+  resize: none;
+  white-space: nowrap;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: none;
+  border: none;
+  border-radius: 8px 0 0 8px;
+  padding: 0 16px;
+  display: block;
+  overflow: auto hidden;
+}
+
+._3djqFW_searchBar ._3djqFW_searchWrapper > textarea::-webkit-scrollbar {
+  display: none;
+}
+
+._3djqFW_searchBar ._3djqFW_searchWrapper > textarea::placeholder {
   color: #bbb;
 }
 
-._3djqFW_searchBar ._3djqFW_searchWrapper > input:focus {
-  outline: 2px solid #666;
+._3djqFW_searchBar ._3djqFW_searchWrapper > textarea:focus {
+  outline: none;
 }
 
 ._3djqFW_searchBar ._3djqFW_searchWrapper > svg {
@@ -714,6 +732,7 @@ button.RHcxFa_spellStatusButton.RHcxFa_spellStatusButton.RHcxFa_leading.RHcxFa_a
   flex-direction: column;
   gap: 8px;
   width: 100%;
+  max-height: min(70vh, 480px);
   margin: 0;
   padding: 8px 12px;
   transition: opacity .3s, transform .3s;
@@ -721,6 +740,7 @@ button.RHcxFa_spellStatusButton.RHcxFa_spellStatusButton.RHcxFa_leading.RHcxFa_a
   position: absolute;
   top: 100%;
   right: 0;
+  overflow-y: auto;
   transform: translateY(-200px);
 }
 
@@ -1357,4 +1377,4 @@ button.RHcxFa_spellStatusButton.RHcxFa_spellStatusButton.RHcxFa_leading.RHcxFa_a
 .bCvxsa_badge.bCvxsa_open .bCvxsa_seeMore path {
   d: path("M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z");
 }
-/*# sourceMappingURL=dnd-spellbook.e43289df.css.map */
+/*# sourceMappingURL=dnd-spellbook.2cadf25a.css.map */

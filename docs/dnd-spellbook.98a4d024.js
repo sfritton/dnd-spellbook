@@ -13006,13 +13006,132 @@ $4c9b586e750d488f$export$f2ea4ab276c3e3fa = `_3djqFW_searchBar`;
 $4c9b586e750d488f$export$33fcfcc28f93a08d = `_3djqFW_searchWrapper`;
 
 
+/**
+ * Non-space characters that split "Find spells by name" into OR terms.
+ *
+ * Chosen because none of them appear in any spell title in data/.
+ * Characters that do appear in spell names must never be primary separators:
+ * apostrophe ('), parentheses (()), hyphen (-), slash (/), and colon (:).
+ *
+ * Newlines are converted to ¶ on paste and on change because mobile IMEs can
+ * insert multi-line clipboard text without firing paste, and because a
+ * single-line field should display one separator character per line break.
+ * ¶, \n, and \r are primary separators so a pasted multi-line list still splits.
+ */ const $110e1ea28a64e3d1$export$375ef70289876ad0 = "\xb6";
+const $110e1ea28a64e3d1$export$bd6df7e0e8d80c05 = [
+    ',',
+    ';',
+    '|',
+    '+',
+    '&',
+    $110e1ea28a64e3d1$export$375ef70289876ad0,
+    '\n',
+    '\r'
+];
+const $110e1ea28a64e3d1$var$SEPARATOR_PATTERN = new RegExp(`[${$110e1ea28a64e3d1$export$bd6df7e0e8d80c05.map((separator)=>separator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('')}]`);
+const $110e1ea28a64e3d1$var$NEWLINE_PATTERN = /\r\n|\r|\n/;
+const $110e1ea28a64e3d1$var$escapeRegExp = (value)=>{
+    // @ts-expect-error -- RegExp.escape exists: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/escape
+    if (typeof RegExp.escape === 'function') return RegExp.escape(value);
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+};
+const $110e1ea28a64e3d1$export$5e52ee60a50c53a6 = (text)=>$110e1ea28a64e3d1$var$NEWLINE_PATTERN.test(text);
+const $110e1ea28a64e3d1$export$6cba0912b5a87a1c = (text)=>text.replace(/\r\n|\r|\n/g, $110e1ea28a64e3d1$export$375ef70289876ad0);
+const $110e1ea28a64e3d1$export$8b95ae33f843afb7 = (fieldValue, caret)=>{
+    const clampedCaret = Math.max(0, Math.min(caret, fieldValue.length));
+    let value = '';
+    let nextCaret = 0;
+    let index = 0;
+    while(index < fieldValue.length){
+        const isCrLf = fieldValue[index] === '\r' && fieldValue[index + 1] === '\n';
+        const isNewline = isCrLf || fieldValue[index] === '\r' || fieldValue[index] === '\n';
+        const consumed = isCrLf ? 2 : 1;
+        const produced = isNewline ? $110e1ea28a64e3d1$export$375ef70289876ad0 : fieldValue[index];
+        value += produced;
+        if (clampedCaret >= index + consumed) nextCaret += produced.length;
+        else if (clampedCaret > index) // Caret landed between `\r` and `\n`; place it after the converted ¶.
+        nextCaret += produced.length;
+        index += consumed;
+    }
+    return {
+        value: value,
+        caret: nextCaret
+    };
+};
+const $110e1ea28a64e3d1$export$6d2e4b672ebabfd6 = ({ currentValue: currentValue, pastedText: pastedText, selectionStart: selectionStart, selectionEnd: selectionEnd })=>{
+    const inserted = $110e1ea28a64e3d1$export$6cba0912b5a87a1c(pastedText);
+    const rangeStart = Math.min(selectionStart, selectionEnd);
+    const rangeEnd = Math.max(selectionStart, selectionEnd);
+    const start = Math.max(0, Math.min(rangeStart, currentValue.length));
+    const end = Math.max(start, Math.min(rangeEnd, currentValue.length));
+    return {
+        value: `${currentValue.slice(0, start)}${inserted}${currentValue.slice(end)}`,
+        caret: start + inserted.length
+    };
+};
+const $110e1ea28a64e3d1$export$88f2767e382ac85c = (query)=>query.split($110e1ea28a64e3d1$var$SEPARATOR_PATTERN).map((term)=>term.trim()).filter((term)=>term.length > 0);
+const $110e1ea28a64e3d1$export$5a943b39517733e9 = (title, term)=>Boolean(title.match(new RegExp($110e1ea28a64e3d1$var$escapeRegExp(term), 'i')));
+const $110e1ea28a64e3d1$export$cc62a9e3105c4e47 = (query, spells)=>$110e1ea28a64e3d1$export$88f2767e382ac85c(query).flatMap((term)=>{
+        if (!term.includes(':')) return [
+            term
+        ];
+        const hasLiteralMatch = spells.some(({ title: title })=>$110e1ea28a64e3d1$export$5a943b39517733e9(title, term));
+        if (hasLiteralMatch) return [
+            term
+        ];
+        const colonTerms = term.split(':').map((part)=>part.trim()).filter((part)=>part.length > 0);
+        return colonTerms.length > 0 ? colonTerms : [
+            term
+        ];
+    });
+const $110e1ea28a64e3d1$export$5b575f219a23e445 = (title, query)=>{
+    const terms = $110e1ea28a64e3d1$export$88f2767e382ac85c(query);
+    if (terms.length === 0) return false;
+    return terms.some((term)=>$110e1ea28a64e3d1$export$5a943b39517733e9(title, term));
+};
+const $110e1ea28a64e3d1$export$7d7cbc2265692dd = (spells, query)=>{
+    const terms = $110e1ea28a64e3d1$export$cc62a9e3105c4e47(query, spells);
+    if (terms.length === 0) return [];
+    return spells.filter(({ title: title })=>terms.some((term)=>$110e1ea28a64e3d1$export$5a943b39517733e9(title, term)));
+};
+
+
 const $6ceefef6d1a49563$var$allSpellsFlat = (0, (/*@__PURE__*/$parcel$interopDefault($3a54764133d6f900$exports))).flat();
+const $6ceefef6d1a49563$var$scrollSearchCaretIntoView = (field, caret)=>{
+    field.setSelectionRange(caret, caret);
+    const computed = window.getComputedStyle(field);
+    const mirror = document.createElement('span');
+    mirror.textContent = field.value.slice(0, caret);
+    mirror.style.position = 'absolute';
+    mirror.style.visibility = 'hidden';
+    mirror.style.whiteSpace = 'pre';
+    mirror.style.font = computed.font || `${computed.fontSize} ${computed.fontFamily}`;
+    mirror.style.letterSpacing = computed.letterSpacing;
+    document.body.appendChild(mirror);
+    const caretOffset = mirror.getBoundingClientRect().width;
+    mirror.remove();
+    const paddingLeft = Number.parseFloat(computed.paddingLeft) || 0;
+    const paddingRight = Number.parseFloat(computed.paddingRight) || 0;
+    const visibleWidth = Math.max(0, field.clientWidth - paddingLeft - paddingRight);
+    const caretInView = caretOffset - field.scrollLeft;
+    if (caretInView > visibleWidth) field.scrollLeft = caretOffset - visibleWidth;
+    else if (caretInView < 0) field.scrollLeft = Math.max(0, caretOffset);
+};
 const $6ceefef6d1a49563$export$79d13b60110f33be = ()=>{
     const [value, setValue] = (0, $bwXBY.useState)('');
-    // @ts-expect-error -- RegExp.escape exists: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/escape
-    const sanitizedValue = RegExp.escape ? RegExp.escape(value) : value;
-    const matchingSpells = value ? $6ceefef6d1a49563$var$allSpellsFlat.filter(({ title: title })=>title.match(new RegExp(sanitizedValue, 'i'))).slice(0, 3) : [];
+    const inputRef = (0, $bwXBY.useRef)(null);
+    const caretAfterPasteRef = (0, $bwXBY.useRef)(null);
+    const matchingSpells = (0, $110e1ea28a64e3d1$export$7d7cbc2265692dd)($6ceefef6d1a49563$var$allSpellsFlat, value);
     const showDropdown = matchingSpells.length > 0;
+    (0, $bwXBY.useLayoutEffect)(()=>{
+        const input = inputRef.current;
+        const caret = caretAfterPasteRef.current;
+        if (caret === null || !input || input.value !== value) return;
+        caretAfterPasteRef.current = null;
+        $6ceefef6d1a49563$var$scrollSearchCaretIntoView(input, caret);
+    }, [
+        value
+    ]);
     return /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsxs)("div", {
         className: (0, (/*@__PURE__*/$parcel$interopDefault($4c9b586e750d488f$exports))).searchBar,
         children: [
@@ -13024,12 +13143,50 @@ const $6ceefef6d1a49563$export$79d13b60110f33be = ()=>{
                         className: "hidden",
                         children: "Find spells by name"
                     }),
-                    /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("input", {
-                        type: "text",
+                    /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("textarea", {
+                        ref: inputRef,
                         id: "search-bar",
+                        rows: 1,
+                        wrap: "off",
+                        enterKeyHint: "search",
                         placeholder: "Find spells by name",
+                        autoComplete: "off",
+                        spellCheck: false,
                         value: value,
-                        onChange: (e)=>setValue(e.target.value)
+                        onChange: (e)=>{
+                            const fieldValue = e.target.value;
+                            if (!(0, $110e1ea28a64e3d1$export$5e52ee60a50c53a6)(fieldValue)) {
+                                setValue(fieldValue);
+                                return;
+                            }
+                            var _e_target_selectionStart;
+                            const caret = (_e_target_selectionStart = e.target.selectionStart) !== null && _e_target_selectionStart !== void 0 ? _e_target_selectionStart : fieldValue.length;
+                            const { value: nextValue, caret: nextCaret } = (0, $110e1ea28a64e3d1$export$8b95ae33f843afb7)(fieldValue, caret);
+                            caretAfterPasteRef.current = nextCaret;
+                            setValue(nextValue);
+                        },
+                        onPaste: (e)=>{
+                            const pastedText = e.clipboardData.getData('text/plain') || e.clipboardData.getData('text');
+                            if (!(0, $110e1ea28a64e3d1$export$5e52ee60a50c53a6)(pastedText)) return;
+                            e.preventDefault();
+                            const input = e.currentTarget;
+                            var _input_selectionStart, _input_selectionEnd;
+                            const { value: nextValue, caret: caret } = (0, $110e1ea28a64e3d1$export$6d2e4b672ebabfd6)({
+                                currentValue: value,
+                                pastedText: pastedText,
+                                selectionStart: (_input_selectionStart = input.selectionStart) !== null && _input_selectionStart !== void 0 ? _input_selectionStart : value.length,
+                                selectionEnd: (_input_selectionEnd = input.selectionEnd) !== null && _input_selectionEnd !== void 0 ? _input_selectionEnd : value.length
+                            });
+                            if (nextValue === value) {
+                                $6ceefef6d1a49563$var$scrollSearchCaretIntoView(input, caret);
+                                return;
+                            }
+                            caretAfterPasteRef.current = caret;
+                            setValue(nextValue);
+                        },
+                        onKeyDown: (e)=>{
+                            if (e.key === 'Enter') e.preventDefault();
+                        }
                     }),
                     /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)((0, $51681b8ab1dcebc0$export$2be804e19c04baed), {})
                 ]
@@ -14428,4 +14585,4 @@ if ($8f07faf69cb4dee9$var$container) {
 }
 
 
-//# sourceMappingURL=dnd-spellbook.48ff652f.js.map
+//# sourceMappingURL=dnd-spellbook.98a4d024.js.map

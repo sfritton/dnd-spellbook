@@ -193,7 +193,8 @@ select {
 }
 
 select,
-input {
+input,
+textarea {
   font-family: var(--serif);
 }
 
