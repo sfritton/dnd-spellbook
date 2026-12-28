@@ -13581,9 +13581,13 @@ const $a778a092037fb7c8$export$d82a9e57f56c0319 = (existing, incoming)=>incoming
             }
         ];
     });
-const $a778a092037fb7c8$var$copyCharacter = (character)=>(0, $15057e10b63d3f53$export$71511d61b312f219)((0, $a3422dfe53205ea8$export$71511d61b312f219)({}, $a778a092037fb7c8$var$cloneCharacter(character)), {
-        id: crypto.randomUUID()
+const $a778a092037fb7c8$var$copyCharacter = (character)=>{
+    var _character_name;
+    return (0, $15057e10b63d3f53$export$71511d61b312f219)((0, $a3422dfe53205ea8$export$71511d61b312f219)({}, $a778a092037fb7c8$var$cloneCharacter(character)), {
+        id: crypto.randomUUID(),
+        name: ((_character_name = character.name) === null || _character_name === void 0 ? void 0 : _character_name.trim()) ? `${character.name.trim()} (imported copy)` : character.name
     });
+};
 const $a778a092037fb7c8$export$d19aeb3193af0167 = ({ existing: existing, incoming: incoming, incomingCurrentId: incomingCurrentId, conflictStrategy: conflictStrategy })=>{
     const replacedBlankRoster = $a778a092037fb7c8$export$a681e4e7a8c90ff3(existing);
     const idConflicts = replacedBlankRoster ? [] : $a778a092037fb7c8$export$d82a9e57f56c0319(existing, incoming);
@@ -13746,7 +13750,7 @@ const $9915a0836fd940f4$export$7293ca8a371ad1c8 = ()=>{
         setIdConflicts([]);
         setStatus({
             kind: 'success',
-            message: scope === 'current' ? `Exported ${filename}.` : `Exported ${payload.characters.length} characters to ${filename}.`
+            message: scope === 'current' ? `Exported ${filename}.` : payload.characters.length === 1 ? `Exported 1 character to ${filename}.` : `Exported ${payload.characters.length} characters to ${filename}.`
         });
     }, [
         characters,
@@ -15295,4 +15299,4 @@ if ($8f07faf69cb4dee9$var$container) {
 }
 
 
-//# sourceMappingURL=dnd-spellbook.eca4b860.js.map
+//# sourceMappingURL=dnd-spellbook.7e54fa5a.js.map
