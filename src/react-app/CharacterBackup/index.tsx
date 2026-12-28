@@ -92,8 +92,8 @@ export const CharacterBackup = () => {
           kind: 'info',
           message:
             plan.idConflicts.length === 1
-              ? `${plan.idConflicts[0].importedName} is already in this spellbook. Overwrite that character, import a copy, or cancel.`
-              : `${plan.idConflicts.length} imported characters are already in this spellbook. Overwrite them, import copies, or cancel.`,
+              ? `${plan.idConflicts[0].existingName} already uses this character's saved ID. Overwrite that character, import a copy, or cancel.`
+              : `${plan.idConflicts.length} imported characters already exist in this spellbook. Overwrite them, import copies, or cancel.`,
         });
         return;
       }
