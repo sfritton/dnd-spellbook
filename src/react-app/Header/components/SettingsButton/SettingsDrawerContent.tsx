@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import allSpells from '../../../../constants/spells/all.json';
 import type { Spell } from '../../../../types';
 import { useAbilities } from '../../../AbilityContext';
+import { CharacterBackup } from '../../../CharacterBackup';
 import { CharacterName } from '../../../CharacterName';
 import { Checkbox } from '../../../Checkbox';
 import { IconDelete } from '../../../icons/IconDelete';
@@ -62,6 +63,7 @@ export const SettingsDrawerContent = ({
           Delete <CharacterName />
         </span>
       </button>
+      <CharacterBackup />
       <h4>Spell display options</h4>
       <Checkbox checked={isCardMode} onChange={setIsCardMode} label="Card mode" id="card-mode" />
       <label className={style.selectLabel} htmlFor="higlight-1">

@@ -18,6 +18,7 @@ interface CharacterContextValue extends StoredCharactersItem {
   setCurrentCharacterId: (id: string) => void;
   addCharacter: () => void;
   deleteCurrentCharacter: () => void;
+  replaceCharacters: (nextState: StoredCharactersItem) => void;
 }
 
 const DEFAULT_CHARACTERS: StoredCharactersItem = {
@@ -32,6 +33,7 @@ const CharacterContext = createContext<CharacterContextValue>({
   setCurrentCharacterId: () => {},
   addCharacter: () => {},
   deleteCurrentCharacter: () => {},
+  replaceCharacters: () => {},
 });
 
 export const CharacterContextProvider = ({ children }: PropsWithChildren) => {
@@ -83,6 +85,11 @@ export const CharacterContextProvider = ({ children }: PropsWithChildren) => {
     setCurrentCharacterId(newCharacter.id);
   }, [currentCharacterId, characters]);
 
+  const replaceCharacters = useCallback((nextState: StoredCharactersItem) => {
+    setCharacters(nextState.characters);
+    setCurrentCharacterId(nextState.currentCharacterId);
+  }, []);
+
   const value: CharacterContextValue = useMemo(
     () => ({
       characters,
@@ -92,8 +99,16 @@ export const CharacterContextProvider = ({ children }: PropsWithChildren) => {
       setCurrentCharacterId,
       addCharacter,
       deleteCurrentCharacter,
+      replaceCharacters,
     }),
-    [characters, currentCharacterId, updateCurrentCharacter, addCharacter, deleteCurrentCharacter],
+    [
+      characters,
+      currentCharacterId,
+      updateCurrentCharacter,
+      addCharacter,
+      deleteCurrentCharacter,
+      replaceCharacters,
+    ],
   );
 
   return <CharacterContext.Provider value={value}>{children}</CharacterContext.Provider>;
