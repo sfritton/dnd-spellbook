@@ -13772,7 +13772,7 @@ const $9915a0836fd940f4$export$7293ca8a371ad1c8 = ()=>{
             setIdConflicts(plan.idConflicts);
             setStatus({
                 kind: 'info',
-                message: plan.idConflicts.length === 1 ? `${plan.idConflicts[0].importedName} is already in this spellbook. Overwrite that character, import a copy, or cancel.` : `${plan.idConflicts.length} imported characters are already in this spellbook. Overwrite them, import copies, or cancel.`
+                message: plan.idConflicts.length === 1 ? `${plan.idConflicts[0].existingName} already uses this character's saved ID. Overwrite that character, import a copy, or cancel.` : `${plan.idConflicts.length} imported characters already exist in this spellbook. Overwrite them, import copies, or cancel.`
             });
             return;
         }
@@ -15299,4 +15299,4 @@ if ($8f07faf69cb4dee9$var$container) {
 }
 
 
-//# sourceMappingURL=dnd-spellbook.7e54fa5a.js.map
+//# sourceMappingURL=dnd-spellbook.874b97f6.js.map
