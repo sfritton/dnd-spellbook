@@ -507,6 +507,7 @@ export const findCharacterImportConflicts = (
 const copyCharacter = (character: Character): Character => ({
   ...cloneCharacter(character),
   id: crypto.randomUUID(),
+  name: character.name?.trim() ? `${character.name.trim()} (imported copy)` : character.name,
 });
 
 export const planCharacterImport = ({

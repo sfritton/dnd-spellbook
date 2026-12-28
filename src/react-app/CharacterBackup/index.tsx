@@ -68,7 +68,9 @@ export const CharacterBackup = () => {
         message:
           scope === 'current'
             ? `Exported ${filename}.`
-            : `Exported ${payload.characters.length} characters to ${filename}.`,
+            : payload.characters.length === 1
+              ? `Exported 1 character to ${filename}.`
+              : `Exported ${payload.characters.length} characters to ${filename}.`,
       });
     },
     [characters, currentCharacterId, currentCharacter?.name],

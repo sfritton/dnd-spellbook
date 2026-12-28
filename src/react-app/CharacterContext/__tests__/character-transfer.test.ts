@@ -380,10 +380,12 @@ describe('character import merge', () => {
     if ('needsConflictResolution' in plan) return;
 
     const ids = Object.keys(plan.nextState.characters);
+    const copiedId = ids.find((id) => id !== 'char-1');
     expect(ids).toHaveLength(2);
     expect(plan.nextState.characters['char-1']?.name).toBe('Mira');
+    expect(copiedId).toBeDefined();
+    expect(plan.nextState.characters[copiedId ?? '']?.name).toBe('Mira (imported copy)');
     expect(plan.copiedCount).toBe(1);
-    expect(ids.some((id) => id !== 'char-1')).toBe(true);
   });
 
   it('keeps both characters when only the name collides', () => {
