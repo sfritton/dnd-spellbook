@@ -251,7 +251,7 @@ export const CharacterBackup = () => {
           </div>
         </div>
       ) : null}
-      {status ? (
+      {status && idConflicts.length === 0 ? (
         <p
           className={classNames(styles.status, {
             [styles.success]: status.kind === 'success',
