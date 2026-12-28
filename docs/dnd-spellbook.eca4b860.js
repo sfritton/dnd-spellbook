@@ -11022,7 +11022,8 @@ const $c569484d30962c7e$var$CharacterContext = /*#__PURE__*/ (0, $bwXBY.createCo
     updateCurrentCharacter: ()=>{},
     setCurrentCharacterId: ()=>{},
     addCharacter: ()=>{},
-    deleteCurrentCharacter: ()=>{}
+    deleteCurrentCharacter: ()=>{},
+    replaceCharacters: ()=>{}
 }));
 const $c569484d30962c7e$export$65ea7944df111e4c = ({ children: children })=>{
     const storedCharacters = (0, $964f5c8ba21568d4$export$8726a0c5285c190a)();
@@ -11068,6 +11069,10 @@ const $c569484d30962c7e$export$65ea7944df111e4c = ({ children: children })=>{
         currentCharacterId,
         characters
     ]);
+    const replaceCharacters = (0, $bwXBY.useCallback)((nextState)=>{
+        setCharacters(nextState.characters);
+        setCurrentCharacterId(nextState.currentCharacterId);
+    }, []);
     const value = (0, $bwXBY.useMemo)(()=>({
             characters: characters,
             currentCharacterId: currentCharacterId,
@@ -11075,13 +11080,15 @@ const $c569484d30962c7e$export$65ea7944df111e4c = ({ children: children })=>{
             updateCurrentCharacter: updateCurrentCharacter,
             setCurrentCharacterId: setCurrentCharacterId,
             addCharacter: addCharacter,
-            deleteCurrentCharacter: deleteCurrentCharacter
+            deleteCurrentCharacter: deleteCurrentCharacter,
+            replaceCharacters: replaceCharacters
         }), [
         characters,
         currentCharacterId,
         updateCurrentCharacter,
         addCharacter,
-        deleteCurrentCharacter
+        deleteCurrentCharacter,
+        replaceCharacters
     ]);
     return /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)($c569484d30962c7e$var$CharacterContext.Provider, {
         value: value,
@@ -13255,6 +13262,708 @@ var $bwXBY = parcelRequire("bwXBY");
 
 
 
+var $bwXBY = parcelRequire("bwXBY");
+
+
+
+
+
+
+const $a778a092037fb7c8$export$a6cd9a0d83ed28b0 = 'dnd-spellbook-characters';
+const $a778a092037fb7c8$export$912988f994a6119 = 1;
+const $a778a092037fb7c8$export$2e9ff1a12660b487 = 10;
+const $a778a092037fb7c8$export$683f23afadd04ddc = 9;
+const $a778a092037fb7c8$var$CLASS_IDS = new Set(Object.keys((0, $053b4621a6aa3ea6$export$79b3d1ef91965473)));
+const $a778a092037fb7c8$var$isRecord = (value)=>typeof value === 'object' && value !== null && !Array.isArray(value);
+const $a778a092037fb7c8$var$isFiniteNumber = (value)=>typeof value === 'number' && Number.isFinite(value);
+const $a778a092037fb7c8$export$9209c05c5ce95f6e = ()=>Array.from({
+        length: $a778a092037fb7c8$export$2e9ff1a12660b487
+    }, ()=>[]);
+const $a778a092037fb7c8$export$88e43aa8a2e79e2e = ()=>({
+        hp: {
+            name: 'HP',
+            current: 0,
+            maximum: 0
+        },
+        tempHp: {
+            name: 'temp HP',
+            current: 0,
+            maximum: 0
+        },
+        spellSlots: Array.from({
+            length: $a778a092037fb7c8$export$683f23afadd04ddc
+        }, (_, index)=>({
+                name: (0, $afae47e020802ade$export$89c6395f9ab5b552)(index + 1),
+                current: 0,
+                maximum: 0
+            })),
+        abilities: [],
+        characterClassMap: {}
+    });
+const $a778a092037fb7c8$export$ec2ec56d35bd752b = ()=>new Set(Object.keys((0, $f278a73600af97eb$export$400852b624061e8)));
+const $a778a092037fb7c8$export$f9846e9a1f80ab1b = (name)=>{
+    const slug = (name !== null && name !== void 0 ? name : '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return slug || 'unnamed-character';
+};
+const $a778a092037fb7c8$export$1a101c3920b99617 = (name)=>(name === null || name === void 0 ? void 0 : name.trim()) ? name.trim() : 'Unnamed Character';
+const $a778a092037fb7c8$export$e35d20b3855ce48c = (exportedAt)=>exportedAt.slice(0, 10);
+const $a778a092037fb7c8$export$aed7b227bdbd1cda = ({ scope: scope, characterName: characterName, exportedAt: exportedAt })=>{
+    if (scope === 'current') return `dnd-spellbook-character-${$a778a092037fb7c8$export$f9846e9a1f80ab1b(characterName)}.json`;
+    return `dnd-spellbook-characters-${$a778a092037fb7c8$export$e35d20b3855ce48c(exportedAt)}.json`;
+};
+const $a778a092037fb7c8$export$c4348e3ec2736b8e = (payload)=>`${JSON.stringify(payload, null, 2)}\n`;
+const $a778a092037fb7c8$var$cloneCharacter = (character)=>JSON.parse(JSON.stringify(character));
+const $a778a092037fb7c8$export$780f433eb819bf1e = ({ stored: stored, scope: scope, exportedAt: exportedAt = new Date().toISOString() })=>{
+    const currentCharacter = stored.characters[stored.currentCharacterId];
+    const characters = scope === 'current' ? currentCharacter ? [
+        $a778a092037fb7c8$var$cloneCharacter(currentCharacter)
+    ] : [] : Object.values(stored.characters).filter((character)=>Boolean(character)).map($a778a092037fb7c8$var$cloneCharacter);
+    var _currentCharacter_id;
+    return {
+        format: $a778a092037fb7c8$export$a6cd9a0d83ed28b0,
+        version: $a778a092037fb7c8$export$912988f994a6119,
+        exportedAt: exportedAt,
+        currentCharacterId: scope === 'current' ? (_currentCharacter_id = currentCharacter === null || currentCharacter === void 0 ? void 0 : currentCharacter.id) !== null && _currentCharacter_id !== void 0 ? _currentCharacter_id : stored.currentCharacterId : stored.currentCharacterId,
+        characters: characters
+    };
+};
+const $a778a092037fb7c8$export$33890aec17141933 = (character)=>{
+    var _character_name;
+    if (!character) return true;
+    if ((_character_name = character.name) === null || _character_name === void 0 ? void 0 : _character_name.trim()) return false;
+    if (character.spellLists.some((spells)=>spells.length > 0)) return false;
+    if (character.status.abilities.length > 0) return false;
+    if (Object.keys(character.status.characterClassMap).length > 0) return false;
+    if (character.status.hp.current !== 0 || character.status.hp.maximum !== 0) return false;
+    if (character.status.tempHp.current !== 0) return false;
+    if (character.status.spellSlots.some((slot)=>slot.current !== 0 || slot.maximum !== 0)) return false;
+    return true;
+};
+const $a778a092037fb7c8$export$a681e4e7a8c90ff3 = (stored)=>{
+    const characters = Object.values(stored.characters).filter((character)=>Boolean(character));
+    return characters.length === 1 && $a778a092037fb7c8$export$33890aec17141933(characters[0]);
+};
+const $a778a092037fb7c8$export$f91c8e2e008b5cb1 = ({ name: name, type: type })=>{
+    const lowerName = name.toLowerCase();
+    const hasJsonExtension = lowerName.endsWith('.json');
+    const hasJsonMime = type === '' || type === 'application/json' || type === 'text/json';
+    if (!hasJsonExtension) return 'Please choose a .json character file exported from this spellbook.';
+    if (!hasJsonMime) return 'That file is not a JSON character export.';
+    return undefined;
+};
+const $a778a092037fb7c8$var$parseAbilityMaximum = (value)=>{
+    if (value === '') return '';
+    if ($a778a092037fb7c8$var$isFiniteNumber(value)) return value;
+    return undefined;
+};
+const $a778a092037fb7c8$var$parseAbility = (value, fallbackName)=>{
+    if (!$a778a092037fb7c8$var$isRecord(value)) return undefined;
+    const maximum = $a778a092037fb7c8$var$parseAbilityMaximum(value.maximum);
+    if (maximum === undefined) return undefined;
+    if (!$a778a092037fb7c8$var$isFiniteNumber(value.current)) return undefined;
+    return {
+        name: typeof value.name === 'string' && value.name.trim() ? value.name : fallbackName,
+        current: value.current,
+        maximum: maximum
+    };
+};
+const $a778a092037fb7c8$var$parseCharacterClassMap = (value)=>{
+    if (value === undefined) return {};
+    if (!$a778a092037fb7c8$var$isRecord(value)) return undefined;
+    const characterClassMap = {};
+    for (const [classId, classMaximums] of Object.entries(value)){
+        if (!$a778a092037fb7c8$var$CLASS_IDS.has(classId) || classMaximums == null) continue;
+        if (!$a778a092037fb7c8$var$isRecord(classMaximums)) return undefined;
+        const maxSpellLevel = $a778a092037fb7c8$var$parseAbilityMaximum(classMaximums.maxSpellLevel);
+        const maxSpellsPrepared = $a778a092037fb7c8$var$parseAbilityMaximum(classMaximums.maxSpellsPrepared);
+        if (maxSpellLevel === undefined || maxSpellsPrepared === undefined) return undefined;
+        characterClassMap[classId] = {
+            maxSpellLevel: maxSpellLevel,
+            maxSpellsPrepared: maxSpellsPrepared
+        };
+    }
+    return characterClassMap;
+};
+const $a778a092037fb7c8$var$parseCharacterStatus = (value)=>{
+    if (!$a778a092037fb7c8$var$isRecord(value)) return undefined;
+    const hp = $a778a092037fb7c8$var$parseAbility(value.hp, 'HP');
+    const tempHp = $a778a092037fb7c8$var$parseAbility(value.tempHp, 'temp HP');
+    if (!hp || !tempHp) return undefined;
+    if (!Array.isArray(value.spellSlots) || !Array.isArray(value.abilities)) return undefined;
+    const defaults = $a778a092037fb7c8$export$88e43aa8a2e79e2e();
+    const spellSlots = defaults.spellSlots.map((fallback, index)=>{
+        const parsed = $a778a092037fb7c8$var$parseAbility(value.spellSlots[index], fallback.name);
+        return parsed !== null && parsed !== void 0 ? parsed : fallback;
+    });
+    const abilities = [];
+    for (const [index, ability] of value.abilities.entries()){
+        const parsed = $a778a092037fb7c8$var$parseAbility(ability, `Ability ${index + 1}`);
+        if (!parsed) return undefined;
+        abilities.push(parsed);
+    }
+    const characterClassMap = $a778a092037fb7c8$var$parseCharacterClassMap(value.characterClassMap);
+    if (!characterClassMap) return undefined;
+    return {
+        hp: hp,
+        tempHp: tempHp,
+        spellSlots: spellSlots,
+        abilities: abilities,
+        characterClassMap: characterClassMap
+    };
+};
+const $a778a092037fb7c8$var$parseSpellEntry = (value, knownSpellIds)=>{
+    if (!$a778a092037fb7c8$var$isRecord(value) || typeof value.id !== 'string' || !value.id.trim()) return {
+        invalid: true
+    };
+    if (!knownSpellIds.has(value.id)) return {
+        unknownId: value.id
+    };
+    const details = (0, $f278a73600af97eb$export$400852b624061e8)[value.id];
+    const level = $a778a092037fb7c8$var$isFiniteNumber(value.level) ? value.level : details.level;
+    if (level < 0 || level >= $a778a092037fb7c8$export$2e9ff1a12660b487) return {
+        invalid: true
+    };
+    return {
+        spell: {
+            id: value.id,
+            title: typeof value.title === 'string' && value.title.trim() ? value.title : details.title,
+            url: typeof value.url === 'string' && value.url.trim() ? value.url : `http://dnd5e.wikidot.com/spell:${value.id}`,
+            level: level,
+            isPrepared: Boolean(value.isPrepared),
+            isAlwaysPrepared: Boolean(value.isAlwaysPrepared)
+        }
+    };
+};
+const $a778a092037fb7c8$var$parseSpellLists = (value, knownSpellIds, characterName, warnings)=>{
+    if (!Array.isArray(value)) return undefined;
+    const spellLists = $a778a092037fb7c8$export$9209c05c5ce95f6e();
+    const seenIds = new Set();
+    for (const levelList of value){
+        if (!Array.isArray(levelList)) return undefined;
+        for (const entry of levelList){
+            const parsed = $a778a092037fb7c8$var$parseSpellEntry(entry, knownSpellIds);
+            if (parsed.unknownId) {
+                warnings.push({
+                    characterName: characterName,
+                    message: `Skipped unknown spell "${parsed.unknownId}".`
+                });
+                continue;
+            }
+            if (parsed.invalid || !parsed.spell) {
+                warnings.push({
+                    characterName: characterName,
+                    message: 'Skipped a spell entry that was missing required fields.'
+                });
+                continue;
+            }
+            if (seenIds.has(parsed.spell.id)) continue;
+            seenIds.add(parsed.spell.id);
+            spellLists[parsed.spell.level].push(parsed.spell);
+        }
+    }
+    return spellLists;
+};
+const $a778a092037fb7c8$var$parseCharacter = (value, knownSpellIds, warnings)=>{
+    if (!$a778a092037fb7c8$var$isRecord(value)) return 'A character entry was not an object.';
+    const name = typeof value.name === 'string' ? value.name : undefined;
+    const characterName = $a778a092037fb7c8$export$1a101c3920b99617(name);
+    const status = $a778a092037fb7c8$var$parseCharacterStatus(value.status);
+    if (!status) return `${characterName} is missing valid HP, spell slots, or class details.`;
+    const spellLists = $a778a092037fb7c8$var$parseSpellLists(value.spellLists, knownSpellIds, characterName, warnings);
+    if (!spellLists) return `${characterName} is missing a valid spell list.`;
+    const id = typeof value.id === 'string' && value.id.trim() ? value.id : crypto.randomUUID();
+    return {
+        id: id,
+        name: name,
+        spellLists: spellLists,
+        status: status
+    };
+};
+const $a778a092037fb7c8$var$charactersFromUnknown = (value)=>{
+    if (Array.isArray(value)) return value;
+    if (!$a778a092037fb7c8$var$isRecord(value)) return undefined;
+    return Object.values(value);
+};
+const $a778a092037fb7c8$export$5ae1811ae33f6c40 = (text, knownSpellIds = $a778a092037fb7c8$export$ec2ec56d35bd752b())=>{
+    let parsed;
+    try {
+        parsed = JSON.parse(text);
+    } catch (e) {
+        return {
+            ok: false,
+            error: 'That file is not valid JSON.'
+        };
+    }
+    if (!$a778a092037fb7c8$var$isRecord(parsed) && !Array.isArray(parsed)) return {
+        ok: false,
+        error: 'That file does not contain character data.'
+    };
+    const warnings = [];
+    let rawCharacters;
+    let currentCharacterId;
+    if (Array.isArray(parsed)) rawCharacters = parsed;
+    else if (parsed.format !== undefined || parsed.version !== undefined) {
+        if (parsed.format !== $a778a092037fb7c8$export$a6cd9a0d83ed28b0) return {
+            ok: false,
+            error: 'That file is not a D&D Spellbook character export.'
+        };
+        if (parsed.version !== $a778a092037fb7c8$export$912988f994a6119) return {
+            ok: false,
+            error: typeof parsed.version === 'number' && parsed.version > $a778a092037fb7c8$export$912988f994a6119 ? 'This file was exported by a newer version of the spellbook.' : 'This character file uses an unsupported format version.'
+        };
+        rawCharacters = Array.isArray(parsed.characters) ? parsed.characters : parsed.character ? [
+            parsed.character
+        ] : undefined;
+        currentCharacterId = typeof parsed.currentCharacterId === 'string' ? parsed.currentCharacterId : undefined;
+    } else if (parsed.characters !== undefined) {
+        rawCharacters = $a778a092037fb7c8$var$charactersFromUnknown(parsed.characters);
+        currentCharacterId = typeof parsed.currentCharacterId === 'string' ? parsed.currentCharacterId : undefined;
+    } else if (parsed.character !== undefined) rawCharacters = [
+        parsed.character
+    ];
+    else if (parsed.spellLists !== undefined || parsed.status !== undefined) rawCharacters = [
+        parsed
+    ];
+    if (!rawCharacters || rawCharacters.length === 0) return {
+        ok: false,
+        error: 'That file does not contain any characters to import.'
+    };
+    const characters = [];
+    const seenIds = new Set();
+    for (const rawCharacter of rawCharacters){
+        const parsedCharacter = $a778a092037fb7c8$var$parseCharacter(rawCharacter, knownSpellIds, warnings);
+        if (typeof parsedCharacter === 'string') return {
+            ok: false,
+            error: parsedCharacter
+        };
+        if (seenIds.has(parsedCharacter.id)) parsedCharacter.id = crypto.randomUUID();
+        seenIds.add(parsedCharacter.id);
+        characters.push(parsedCharacter);
+    }
+    return {
+        ok: true,
+        data: {
+            characters: characters,
+            currentCharacterId: currentCharacterId,
+            warnings: warnings
+        }
+    };
+};
+const $a778a092037fb7c8$var$findNameCollisions = (existing, incoming)=>{
+    const existingNames = new Map();
+    for (const character of Object.values(existing.characters)){
+        var _character_name;
+        if (!(character === null || character === void 0 ? void 0 : (_character_name = character.name) === null || _character_name === void 0 ? void 0 : _character_name.trim())) continue;
+        existingNames.set(character.name.trim().toLowerCase(), $a778a092037fb7c8$export$1a101c3920b99617(character.name));
+    }
+    const collisions = [];
+    for (const character of incoming){
+        var _character_name1;
+        const importedName = (_character_name1 = character.name) === null || _character_name1 === void 0 ? void 0 : _character_name1.trim();
+        if (!importedName) continue;
+        const existingName = existingNames.get(importedName.toLowerCase());
+        if (!existingName) continue;
+        collisions.push({
+            importedName: $a778a092037fb7c8$export$1a101c3920b99617(character.name),
+            existingName: existingName
+        });
+    }
+    return collisions;
+};
+const $a778a092037fb7c8$export$d82a9e57f56c0319 = (existing, incoming)=>incoming.flatMap((character)=>{
+        const existingCharacter = existing.characters[character.id];
+        if (!existingCharacter) return [];
+        return [
+            {
+                id: character.id,
+                importedName: $a778a092037fb7c8$export$1a101c3920b99617(character.name),
+                existingName: $a778a092037fb7c8$export$1a101c3920b99617(existingCharacter.name)
+            }
+        ];
+    });
+const $a778a092037fb7c8$var$copyCharacter = (character)=>(0, $15057e10b63d3f53$export$71511d61b312f219)((0, $a3422dfe53205ea8$export$71511d61b312f219)({}, $a778a092037fb7c8$var$cloneCharacter(character)), {
+        id: crypto.randomUUID()
+    });
+const $a778a092037fb7c8$export$d19aeb3193af0167 = ({ existing: existing, incoming: incoming, incomingCurrentId: incomingCurrentId, conflictStrategy: conflictStrategy })=>{
+    const replacedBlankRoster = $a778a092037fb7c8$export$a681e4e7a8c90ff3(existing);
+    const idConflicts = replacedBlankRoster ? [] : $a778a092037fb7c8$export$d82a9e57f56c0319(existing, incoming);
+    if (idConflicts.length > 0 && !conflictStrategy) return {
+        needsConflictResolution: true,
+        idConflicts: idConflicts
+    };
+    const nextCharacters = replacedBlankRoster ? {} : (0, $a3422dfe53205ea8$export$71511d61b312f219)({}, existing.characters);
+    let overwrittenCount = 0;
+    let copiedCount = 0;
+    const importedIds = [];
+    for (const character of incoming){
+        const cloned = $a778a092037fb7c8$var$cloneCharacter(character);
+        const hasConflict = Boolean(nextCharacters[cloned.id]);
+        if (hasConflict && conflictStrategy === 'copy') {
+            const copied = $a778a092037fb7c8$var$copyCharacter(cloned);
+            nextCharacters[copied.id] = copied;
+            importedIds.push(copied.id);
+            copiedCount += 1;
+            continue;
+        }
+        if (hasConflict && conflictStrategy === 'overwrite') overwrittenCount += 1;
+        nextCharacters[cloned.id] = cloned;
+        importedIds.push(cloned.id);
+    }
+    const importedCurrentId = incomingCurrentId && nextCharacters[incomingCurrentId] ? incomingCurrentId : importedIds[0];
+    const keepCurrentCharacter = !replacedBlankRoster && Boolean(existing.characters[existing.currentCharacterId]) && !(conflictStrategy === 'overwrite' && idConflicts.some((conflict)=>conflict.id === existing.currentCharacterId));
+    var _ref;
+    const currentCharacterId = keepCurrentCharacter ? existing.currentCharacterId : (_ref = importedCurrentId !== null && importedCurrentId !== void 0 ? importedCurrentId : Object.keys(nextCharacters)[0]) !== null && _ref !== void 0 ? _ref : '';
+    return {
+        nextState: {
+            characters: nextCharacters,
+            currentCharacterId: currentCharacterId
+        },
+        importedCount: incoming.length,
+        overwrittenCount: overwrittenCount,
+        copiedCount: copiedCount,
+        replacedBlankRoster: replacedBlankRoster,
+        idConflicts: idConflicts,
+        nameCollisions: replacedBlankRoster ? [] : $a778a092037fb7c8$var$findNameCollisions(existing, incoming)
+    };
+};
+const $a778a092037fb7c8$export$3aad792a0aece9e9 = ({ plan: plan, warnings: warnings })=>{
+    const parts = [
+        plan.importedCount === 1 ? 'Imported 1 character.' : `Imported ${plan.importedCount} characters.`
+    ];
+    if (plan.overwrittenCount > 0) parts.push(plan.overwrittenCount === 1 ? 'Overwrote 1 existing character.' : `Overwrote ${plan.overwrittenCount} existing characters.`);
+    if (plan.copiedCount > 0) parts.push(plan.copiedCount === 1 ? 'Imported 1 character as a copy.' : `Imported ${plan.copiedCount} characters as copies.`);
+    if (plan.nameCollisions.length > 0) {
+        const names = [
+            ...new Set(plan.nameCollisions.map(({ importedName: importedName })=>importedName))
+        ];
+        parts.push(names.length === 1 ? `A character named ${names[0]} was already in this spellbook.` : `These names were already in this spellbook: ${names.join(', ')}.`);
+    }
+    if (warnings.length > 0) parts.push(warnings.length === 1 ? warnings[0].message : `${warnings.length} spell entries were skipped.`);
+    return parts.join(' ');
+};
+
+
+
+const $a7e180f4356b51fc$export$1aeec9750ae9fdbe = ()=>/*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("svg", {
+        focusable: "false",
+        "aria-hidden": "true",
+        viewBox: "0 0 24 24",
+        tabIndex: -1,
+        children: /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("path", {
+            d: "M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"
+        })
+    });
+
+
+
+const $2319bedae1d8fc09$export$c6eac4a96cce5a2d = ()=>/*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("svg", {
+        focusable: "false",
+        "aria-hidden": "true",
+        viewBox: "0 0 24 24",
+        tabIndex: -1,
+        children: /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("path", {
+            d: "M5 20h14v-2H5v2zm0-10h4v6h6v-6h4l-7-7-7 7z"
+        })
+    });
+
+
+
+var $c0c5a9b12c8980de$exports = {};
+
+$parcel$export($c0c5a9b12c8980de$exports, "actions", function () { return $c0c5a9b12c8980de$export$e324594224ef24da; }, function (v) { return $c0c5a9b12c8980de$export$e324594224ef24da = v; });
+$parcel$export($c0c5a9b12c8980de$exports, "backup", function () { return $c0c5a9b12c8980de$export$4cbf49dd3970aa01; }, function (v) { return $c0c5a9b12c8980de$export$4cbf49dd3970aa01 = v; });
+$parcel$export($c0c5a9b12c8980de$exports, "conflict", function () { return $c0c5a9b12c8980de$export$a272b479e86b7d34; }, function (v) { return $c0c5a9b12c8980de$export$a272b479e86b7d34 = v; });
+$parcel$export($c0c5a9b12c8980de$exports, "conflictActions", function () { return $c0c5a9b12c8980de$export$90d24052e1cd30b0; }, function (v) { return $c0c5a9b12c8980de$export$90d24052e1cd30b0 = v; });
+$parcel$export($c0c5a9b12c8980de$exports, "error", function () { return $c0c5a9b12c8980de$export$a3bc9b8ed74fc; }, function (v) { return $c0c5a9b12c8980de$export$a3bc9b8ed74fc = v; });
+$parcel$export($c0c5a9b12c8980de$exports, "fileInput", function () { return $c0c5a9b12c8980de$export$5d5b61cfc3d870a9; }, function (v) { return $c0c5a9b12c8980de$export$5d5b61cfc3d870a9 = v; });
+$parcel$export($c0c5a9b12c8980de$exports, "info", function () { return $c0c5a9b12c8980de$export$a80b3bd66acc52ff; }, function (v) { return $c0c5a9b12c8980de$export$a80b3bd66acc52ff = v; });
+$parcel$export($c0c5a9b12c8980de$exports, "status", function () { return $c0c5a9b12c8980de$export$471f7ae5c4103ae1; }, function (v) { return $c0c5a9b12c8980de$export$471f7ae5c4103ae1 = v; });
+$parcel$export($c0c5a9b12c8980de$exports, "success", function () { return $c0c5a9b12c8980de$export$fe7c49d056ea1d88; }, function (v) { return $c0c5a9b12c8980de$export$fe7c49d056ea1d88 = v; });
+var $c0c5a9b12c8980de$export$e324594224ef24da;
+var $c0c5a9b12c8980de$export$4cbf49dd3970aa01;
+var $c0c5a9b12c8980de$export$a272b479e86b7d34;
+var $c0c5a9b12c8980de$export$90d24052e1cd30b0;
+var $c0c5a9b12c8980de$export$a3bc9b8ed74fc;
+var $c0c5a9b12c8980de$export$5d5b61cfc3d870a9;
+var $c0c5a9b12c8980de$export$a80b3bd66acc52ff;
+var $c0c5a9b12c8980de$export$471f7ae5c4103ae1;
+var $c0c5a9b12c8980de$export$fe7c49d056ea1d88;
+$c0c5a9b12c8980de$export$e324594224ef24da = `hxc8uq_actions`;
+$c0c5a9b12c8980de$export$4cbf49dd3970aa01 = `hxc8uq_backup`;
+$c0c5a9b12c8980de$export$a272b479e86b7d34 = `hxc8uq_conflict`;
+$c0c5a9b12c8980de$export$90d24052e1cd30b0 = `hxc8uq_conflictActions`;
+$c0c5a9b12c8980de$export$a3bc9b8ed74fc = `hxc8uq_error`;
+$c0c5a9b12c8980de$export$5d5b61cfc3d870a9 = `hxc8uq_fileInput`;
+$c0c5a9b12c8980de$export$a80b3bd66acc52ff = `hxc8uq_info`;
+$c0c5a9b12c8980de$export$471f7ae5c4103ae1 = `hxc8uq_status`;
+$c0c5a9b12c8980de$export$fe7c49d056ea1d88 = `hxc8uq_success`;
+
+
+const $9915a0836fd940f4$var$downloadJsonFile = (filename, contents)=>{
+    const blob = new Blob([
+        contents
+    ], {
+        type: 'application/json'
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+};
+const $9915a0836fd940f4$export$7293ca8a371ad1c8 = ()=>{
+    const { characters: characters, currentCharacterId: currentCharacterId, currentCharacter: currentCharacter, replaceCharacters: replaceCharacters } = (0, $c569484d30962c7e$export$f2078a1c0f62490b)();
+    const fileInputRef = (0, $bwXBY.useRef)(null);
+    const [status, setStatus] = (0, $bwXBY.useState)();
+    const [pendingImport, setPendingImport] = (0, $bwXBY.useState)();
+    const [idConflicts, setIdConflicts] = (0, $bwXBY.useState)([]);
+    const exportCharacters = (0, $bwXBY.useCallback)((scope)=>{
+        const stored = {
+            characters: characters,
+            currentCharacterId: currentCharacterId
+        };
+        const payload = (0, $a778a092037fb7c8$export$780f433eb819bf1e)({
+            stored: stored,
+            scope: scope
+        });
+        if (payload.characters.length === 0) {
+            setStatus({
+                kind: 'error',
+                message: 'There is no character to export yet.'
+            });
+            return;
+        }
+        const filename = (0, $a778a092037fb7c8$export$aed7b227bdbd1cda)({
+            scope: scope,
+            characterName: currentCharacter === null || currentCharacter === void 0 ? void 0 : currentCharacter.name,
+            exportedAt: payload.exportedAt
+        });
+        $9915a0836fd940f4$var$downloadJsonFile(filename, (0, $a778a092037fb7c8$export$c4348e3ec2736b8e)(payload));
+        setPendingImport(undefined);
+        setIdConflicts([]);
+        setStatus({
+            kind: 'success',
+            message: scope === 'current' ? `Exported ${filename}.` : `Exported ${payload.characters.length} characters to ${filename}.`
+        });
+    }, [
+        characters,
+        currentCharacterId,
+        currentCharacter === null || currentCharacter === void 0 ? void 0 : currentCharacter.name
+    ]);
+    const applyImport = (0, $bwXBY.useCallback)((parsed, conflictStrategy)=>{
+        const plan = (0, $a778a092037fb7c8$export$d19aeb3193af0167)({
+            existing: {
+                characters: characters,
+                currentCharacterId: currentCharacterId
+            },
+            incoming: parsed.characters,
+            incomingCurrentId: parsed.currentCharacterId,
+            conflictStrategy: conflictStrategy
+        });
+        if ('needsConflictResolution' in plan) {
+            setPendingImport(parsed);
+            setIdConflicts(plan.idConflicts);
+            setStatus({
+                kind: 'info',
+                message: plan.idConflicts.length === 1 ? `${plan.idConflicts[0].importedName} is already in this spellbook. Overwrite that character, import a copy, or cancel.` : `${plan.idConflicts.length} imported characters are already in this spellbook. Overwrite them, import copies, or cancel.`
+            });
+            return;
+        }
+        replaceCharacters(plan.nextState);
+        setPendingImport(undefined);
+        setIdConflicts([]);
+        setStatus({
+            kind: 'success',
+            message: (0, $a778a092037fb7c8$export$3aad792a0aece9e9)({
+                plan: plan,
+                warnings: parsed.warnings
+            })
+        });
+    }, [
+        characters,
+        currentCharacterId,
+        replaceCharacters
+    ]);
+    const handleImportFile = (0, $bwXBY.useCallback)(async (event)=>{
+        var _event_target_files;
+        const file = (_event_target_files = event.target.files) === null || _event_target_files === void 0 ? void 0 : _event_target_files[0];
+        event.target.value = '';
+        if (!file) return;
+        const fileError = (0, $a778a092037fb7c8$export$f91c8e2e008b5cb1)({
+            name: file.name,
+            type: file.type
+        });
+        if (fileError) {
+            setPendingImport(undefined);
+            setIdConflicts([]);
+            setStatus({
+                kind: 'error',
+                message: fileError
+            });
+            return;
+        }
+        try {
+            const text = await file.text();
+            const parsed = (0, $a778a092037fb7c8$export$5ae1811ae33f6c40)(text);
+            if (!parsed.ok) {
+                setPendingImport(undefined);
+                setIdConflicts([]);
+                setStatus({
+                    kind: 'error',
+                    message: parsed.error
+                });
+                return;
+            }
+            applyImport(parsed.data);
+        } catch (e) {
+            setPendingImport(undefined);
+            setIdConflicts([]);
+            setStatus({
+                kind: 'error',
+                message: 'The selected file could not be read.'
+            });
+        }
+    }, [
+        applyImport
+    ]);
+    const handleConflictChoice = (0, $bwXBY.useCallback)((conflictStrategy)=>{
+        if (!pendingImport) return;
+        applyImport(pendingImport, conflictStrategy);
+    }, [
+        applyImport,
+        pendingImport
+    ]);
+    const handleCancelImport = (0, $bwXBY.useCallback)(()=>{
+        setPendingImport(undefined);
+        setIdConflicts([]);
+        setStatus({
+            kind: 'info',
+            message: 'Import cancelled. Existing characters were left unchanged.'
+        });
+    }, []);
+    return /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsxs)("section", {
+        className: (0, (/*@__PURE__*/$parcel$interopDefault($c0c5a9b12c8980de$exports))).backup,
+        children: [
+            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("h4", {
+                children: "Character backup"
+            }),
+            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("p", {
+                children: "Export characters to a JSON file, or import a file to restore or share a spellbook. Existing characters stay in place unless you confirm an overwrite."
+            }),
+            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsxs)("div", {
+                className: (0, (/*@__PURE__*/$parcel$interopDefault($c0c5a9b12c8980de$exports))).actions,
+                children: [
+                    /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsxs)("button", {
+                        type: "button",
+                        className: "secondary",
+                        "data-testid": "export-current-character",
+                        onClick: ()=>exportCharacters('current'),
+                        children: [
+                            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)((0, $a7e180f4356b51fc$export$1aeec9750ae9fdbe), {}),
+                            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("span", {
+                                children: "Export this character"
+                            })
+                        ]
+                    }),
+                    /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsxs)("button", {
+                        type: "button",
+                        className: "secondary",
+                        "data-testid": "export-all-characters",
+                        onClick: ()=>exportCharacters('all'),
+                        children: [
+                            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)((0, $a7e180f4356b51fc$export$1aeec9750ae9fdbe), {}),
+                            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("span", {
+                                children: "Export all characters"
+                            })
+                        ]
+                    }),
+                    /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsxs)("button", {
+                        type: "button",
+                        "data-testid": "import-characters",
+                        onClick: ()=>{
+                            var _fileInputRef_current;
+                            return (_fileInputRef_current = fileInputRef.current) === null || _fileInputRef_current === void 0 ? void 0 : _fileInputRef_current.click();
+                        },
+                        children: [
+                            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)((0, $2319bedae1d8fc09$export$c6eac4a96cce5a2d), {}),
+                            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("span", {
+                                children: "Import characters"
+                            })
+                        ]
+                    }),
+                    /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("input", {
+                        ref: fileInputRef,
+                        className: (0, (/*@__PURE__*/$parcel$interopDefault($c0c5a9b12c8980de$exports))).fileInput,
+                        "data-testid": "import-file-input",
+                        type: "file",
+                        accept: ".json,application/json",
+                        onChange: handleImportFile
+                    })
+                ]
+            }),
+            idConflicts.length > 0 ? /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsxs)("div", {
+                className: (0, (/*@__PURE__*/$parcel$interopDefault($c0c5a9b12c8980de$exports))).conflict,
+                "data-testid": "import-conflict",
+                children: [
+                    /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("p", {
+                        children: idConflicts.length === 1 ? `${idConflicts[0].existingName} already uses this character's saved ID.` : 'These saved characters already exist:'
+                    }),
+                    idConflicts.length > 1 ? /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("ul", {
+                        children: idConflicts.map((conflict)=>/*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsxs)("li", {
+                                children: [
+                                    conflict.importedName,
+                                    " matches ",
+                                    conflict.existingName
+                                ]
+                            }, conflict.id))
+                    }) : null,
+                    /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsxs)("div", {
+                        className: (0, (/*@__PURE__*/$parcel$interopDefault($c0c5a9b12c8980de$exports))).conflictActions,
+                        children: [
+                            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("button", {
+                                type: "button",
+                                "data-testid": "import-overwrite",
+                                onClick: ()=>handleConflictChoice('overwrite'),
+                                children: "Overwrite"
+                            }),
+                            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("button", {
+                                type: "button",
+                                className: "secondary",
+                                "data-testid": "import-copy",
+                                onClick: ()=>handleConflictChoice('copy'),
+                                children: "Import as copy"
+                            }),
+                            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("button", {
+                                type: "button",
+                                className: "secondary",
+                                "data-testid": "import-cancel",
+                                onClick: handleCancelImport,
+                                children: "Cancel"
+                            })
+                        ]
+                    })
+                ]
+            }) : null,
+            status ? /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("p", {
+                className: (0, $afae47e020802ade$export$ce4ab0c55987d1ff)((0, (/*@__PURE__*/$parcel$interopDefault($c0c5a9b12c8980de$exports))).status, {
+                    [(0, (/*@__PURE__*/$parcel$interopDefault($c0c5a9b12c8980de$exports))).success]: status.kind === 'success',
+                    [(0, (/*@__PURE__*/$parcel$interopDefault($c0c5a9b12c8980de$exports))).error]: status.kind === 'error',
+                    [(0, (/*@__PURE__*/$parcel$interopDefault($c0c5a9b12c8980de$exports))).info]: status.kind === 'info'
+                }),
+                "data-testid": "character-transfer-status",
+                role: status.kind === 'error' ? 'alert' : 'status',
+                children: status.message
+            }) : null
+        ]
+    });
+};
+
+
+
+
 
 
 
@@ -13314,6 +14023,7 @@ const $a9a1e86cd248f07a$export$9cde5251e401e1c3 = ({ onClickDeleteCharacter: onC
                     })
                 ]
             }),
+            /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)((0, $9915a0836fd940f4$export$7293ca8a371ad1c8), {}),
             /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("h4", {
                 children: "Spell display options"
             }),
@@ -14585,4 +15295,4 @@ if ($8f07faf69cb4dee9$var$container) {
 }
 
 
-//# sourceMappingURL=dnd-spellbook.98a4d024.js.map
+//# sourceMappingURL=dnd-spellbook.eca4b860.js.map

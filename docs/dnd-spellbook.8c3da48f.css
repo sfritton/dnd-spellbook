@@ -863,6 +863,79 @@ button.RHcxFa_spellStatusButton.RHcxFa_spellStatusButton.RHcxFa_leading.RHcxFa_a
   }
 }
 
+.hxc8uq_backup h4 {
+  margin-top: 32px;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.hxc8uq_backup p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hxc8uq_backup .hxc8uq_actions, .hxc8uq_backup .hxc8uq_conflictActions {
+  gap: 8px;
+  display: grid;
+}
+
+.hxc8uq_backup button {
+  text-align: left;
+  justify-content: flex-start;
+  gap: 8px;
+  height: auto;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+.hxc8uq_backup button svg {
+  fill: currentColor;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
+.hxc8uq_backup .hxc8uq_fileInput {
+  clip: rect(0px, 0px, 0px, 0px);
+  border: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  position: absolute;
+  overflow: hidden;
+}
+
+.hxc8uq_backup .hxc8uq_conflict {
+  border: 1px solid var(--color-parchment-dark);
+  background: var(--color-bg-white);
+  margin-top: 12px;
+  padding: 12px;
+}
+
+.hxc8uq_backup .hxc8uq_conflict ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.hxc8uq_backup .hxc8uq_status {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.hxc8uq_backup .hxc8uq_success {
+  color: var(--color-accent);
+}
+
+.hxc8uq_backup .hxc8uq_error {
+  color: var(--color-warning);
+}
+
+.hxc8uq_backup .hxc8uq_info {
+  color: var(--color-text);
+}
+
 .h8tqUW_settings .h8tqUW_removeSpellsButton {
   margin: 16px 0;
 }
@@ -1377,4 +1450,4 @@ button.RHcxFa_spellStatusButton.RHcxFa_spellStatusButton.RHcxFa_leading.RHcxFa_a
 .bCvxsa_badge.bCvxsa_open .bCvxsa_seeMore path {
   d: path("M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z");
 }
-/*# sourceMappingURL=dnd-spellbook.2cadf25a.css.map */
+/*# sourceMappingURL=dnd-spellbook.8c3da48f.css.map */
