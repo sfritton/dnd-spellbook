@@ -13951,7 +13951,7 @@ const $9915a0836fd940f4$export$7293ca8a371ad1c8 = ()=>{
                     })
                 ]
             }) : null,
-            status ? /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("p", {
+            status && idConflicts.length === 0 ? /*#__PURE__*/ (0, $086df4e28a6f4e89$exports.jsx)("p", {
                 className: (0, $afae47e020802ade$export$ce4ab0c55987d1ff)((0, (/*@__PURE__*/$parcel$interopDefault($c0c5a9b12c8980de$exports))).status, {
                     [(0, (/*@__PURE__*/$parcel$interopDefault($c0c5a9b12c8980de$exports))).success]: status.kind === 'success',
                     [(0, (/*@__PURE__*/$parcel$interopDefault($c0c5a9b12c8980de$exports))).error]: status.kind === 'error',
@@ -15299,4 +15299,4 @@ if ($8f07faf69cb4dee9$var$container) {
 }
 
 
-//# sourceMappingURL=dnd-spellbook.874b97f6.js.map
+//# sourceMappingURL=dnd-spellbook.c9a58509.js.map
